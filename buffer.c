@@ -10,6 +10,7 @@ char_t *char_create(char c){
   ch->next_char = NULL;
   return ch;
 }
+
 line_t *line_create(){
   line_t *line = malloc(sizeof(line_t));
   line->length = 0;
@@ -19,6 +20,16 @@ line_t *line_create(){
   line->next_line = NULL;
   return line;
 }
+
+line_t *line_create_text(char *text) {
+  line_t *line = line_create();
+  while(*text != '\0'){
+    line_append(line, char_create(*text));
+    text++;
+  }
+  return line;
+}
+
 buffer_t *buffer_create(){
   buffer_t *buffer = malloc(sizeof(line_t));
   buffer->length = 0;
@@ -52,20 +63,31 @@ char_t *line_append(line_t *line, char_t *ch){
   return ch;
 }
 
+line_t *buffer_pop(buffer_t *buffer) {
+  line_t *line = buffer->last_line;
+  if(buffer->length == 1) {
+    buffer->first_line = buffer->last_line = NULL;
+  } else {
+    line->prev_line->next_line = NULL;
+    buffer->last_line = line->prev_line;
+  }
+  buffer->length--;
+  return line;
+}
+
 buffer_t *buffer_from_file(char *file_path) {
   FILE *file = fopen(file_path, "r");
   buffer_t *buffer = buffer_create();
   line_t *current_line = buffer_append(buffer, line_create());
   char c;
-  while(!feof(file)) {
-    c = fgetc(file);
-    if(c == EOF) {
-    } else if(c == '\n') {
+  while((c = fgetc(file)) && c != EOF) {
+    if(c == '\n') {
       current_line = buffer_append(buffer, line_create());
     } else {
       line_append(current_line, char_create(c));
     }
   }
+  line_delete(buffer_pop(buffer));
   fclose(file);
   return buffer;
 }
@@ -102,6 +124,21 @@ void buffer_print(buffer_t *buffer) {
       current_char = current_char->next_char;
     }
     putchar('\n');
+    current_line = current_line->next_line;
+  }
+}
+
+void buffer_save_file(buffer_t *buffer, char *file_path) {
+  FILE *file = fopen(file_path, "w");
+  line_t *current_line = buffer->first_line;
+  char_t *current_char = NULL;
+  while(current_line != NULL) {
+    current_char = current_line->first_char;
+    while(current_char != NULL) {
+      putc(current_char->value, file);
+      current_char = current_char->next_char;
+    }
+    putc('\n', file);
     current_line = current_line->next_line;
   }
 }

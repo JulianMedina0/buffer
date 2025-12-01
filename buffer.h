@@ -25,9 +25,11 @@ typedef struct {
 
 char_t *char_create(char c);
 line_t *line_create();
+line_t *line_create_text(char *text);
 buffer_t *buffer_create();
 
 line_t *buffer_append(buffer_t *buffer, line_t *line);
+line_t *buffer_pop(buffer_t *buffer);
 char_t *line_append(line_t *line, char_t *ch);
 
 buffer_t *buffer_from_file(char *file_path);
@@ -36,5 +38,6 @@ void line_delete(line_t *line);
 void buffer_delete(buffer_t *buffer);
 
 void buffer_print(buffer_t *buffer);
+void buffer_save_file(buffer_t *buffer, char *file_path);
 
 #endif
